@@ -677,7 +677,7 @@ h1, h2, h3, .font-display, .stone-main .font-display, .editorial-headline, .anim
 .gh .gh-cta:hover { background:var(--primary); color:var(--primary-foreground); }
 .gh-cta-line { background:var(--primary); }
 .gh-count { -webkit-text-stroke-color:var(--primary); }
-.gh-horse { height:min(62svh,600px); min-height:440px; background:var(--poster-ink); overflow:hidden; perspective:1100px; }
+.gh-horse { height:min(62svh,600px); min-height:440px; background:color-mix(in oklab,var(--poster-ink) 4%,transparent); overflow:hidden; perspective:1100px; }
 /* The home horse breathes, sways and leans toward the finger. */
 .gh-horse-art {
   position:absolute;
@@ -710,7 +710,7 @@ h1, h2, h3, .font-display, .stone-main .font-display, .editorial-headline, .anim
   .gh-horse::after { animation:none; }
   .gh-horse-copy { transition:none; transform:none; }
 }
-.horse-text-shade { background:linear-gradient(90deg,color-mix(in oklab,var(--poster-ink) 78%,transparent),transparent 72%); }
+.horse-text-shade { background:linear-gradient(90deg,color-mix(in oklab,var(--poster-ink) 8%,transparent),transparent 72%); }
 .stone-app::before { animation:none; }
 @media(prefers-reduced-motion:reduce) {
   .stone-dock, .editorial-mobile-menu, .editorial-mobile-menu a { animation:none; }
