@@ -47,7 +47,7 @@ export function GlassHero({ onStart }: { onStart: () => void }) {
   }, []);
 
   return (
-    <section ref={stage} className="gh gh-horse isolate" aria-label="70s horse">
+    <section ref={stage} className="gh gh-horse isolate" aria-label="Mining horse">
       <div className="gh-horse-art" aria-hidden="true">
         <img
           src={horseArt.url}
@@ -61,10 +61,6 @@ export function GlassHero({ onStart }: { onStart: () => void }) {
         className="gh-horse-copy relative z-10 flex h-full flex-col items-start justify-between p-6 sm:p-10"
         style={{ transform: "translate3d(var(--copy-x, 0px), var(--copy-y, 0px), 0)" }}
       >
-        <div className="flex w-full items-center justify-between border-b border-foreground/30 pb-4">
-          <span className="font-display text-3xl font-semibold text-primary">70s</span>
-          <span className="text-xs font-medium text-foreground">STONE / X EMPIRE</span>
-        </div>
         <div className="mb-5 mt-auto">
           <h1 className="font-display text-5xl font-semibold leading-tight text-foreground sm:text-7xl">
             Ride.<br />Play.<br /><span className="text-primary">Earn.</span>
