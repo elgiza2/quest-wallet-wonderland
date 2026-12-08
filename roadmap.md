@@ -22,9 +22,11 @@
 - [ ] Verify the user's affected payment end-to-end after identifying its transaction and request.
 
 ## Automatic manual fulfillment requests
-- [ ] Automatically notify the community owner and verified admins of horse purchases and withdrawal requests.
-- [ ] Keep TON confirmation automatic and fulfillment manual; preserve balance reservation and refunds.
-- [ ] Verify delivery with Telegram and run request/payment regression tests.
+- [x] Automatically notify the community owner and verified admins; recipient selection and retry tests pass.
+- [x] Shared automatic TON reconciliation keeps fulfillment manual; rollback-only database checks verified delivery and refunds.
+- [x] Existing real Telegram notification receipts verified; 198 tests pass and live signed reconciliation preserves settled records.
+- [ ] Run retry checks while the app is closed: requires an external scheduler calling the protected job endpoint; none is connected.
 
 ## Final requested release
-- [ ] Fix START welcome delivery, publish these changes and verify Telegram links.
+- [x] Fix START photo delivery: actual welcome photo delivered to the verified community owner using the public-image fallback.
+- [ ] Publish these changes and verify current Telegram links.
