@@ -3,6 +3,7 @@
 - [x] Compare connected database and apply source compatibility updates.
 - [x] Verify assets, routes, tests, and Telegram configuration.
 - [x] Report data, credentials, and cutover blockers in handoff.
+- [x] Explain that bot cutover changes which published site the bot opens; no bot changes made.
 
 ## Waiting on user or external setup
 - [ ] Existing source records: CSV/JSON table and user exports are not included.
