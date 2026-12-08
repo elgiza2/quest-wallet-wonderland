@@ -19,7 +19,8 @@
 ## Payment verification fix
 - [x] Reproduced published TON provider 429 errors; added finalized TON Center fallback for manual and shop payments with shared batch reads and strict payment matching.
 - [x] Run payment regression tests: 50 tests pass across wallet, horse purchases, shop, checkout and TON matching; live provider history validates but does not match the pending fee.
-- [ ] Verify the user's affected payment end-to-end after identifying its transaction and request.
+- [~] Individual transaction review deferred: the user declined to provide its link; do not request it again for this review.
+- [ ] Stabilize live TON confirmation: public providers intermittently return 429; reliable provider access/capacity is not supplied. Latest signed check returned 503 with four pending failures, without changing settled payments.
 
 ## Automatic manual fulfillment requests
 - [x] Automatically notify the community owner and verified admins; recipient selection and retry tests pass.
@@ -28,7 +29,7 @@
 - [ ] Run retry checks while the app is closed: requires an external scheduler calling the protected job endpoint; none is connected.
 
 ## Final requested release
-- [ ] Publish the restored row, reverify/update Telegram links and check live payment reconciliation; real-wallet completion requires the affected transaction.
+- [x] Published the restored row and verified it on the live site; updated and read back Telegram menu/webhook links, verified START and TON manifest. All 203 tests pass; live confirmation succeeded once but fails intermittently due to provider 429 responses, tracked above.
 - [x] Restored the home horse heading row exactly as before; desktop/mobile checked, payment and START changes untouched.
 - [x] Removed the selected heading row; desktop and mobile rendering checked without runtime errors.
 - [x] Fix START photo delivery: actual welcome photo delivered to the verified community owner using the public-image fallback.
