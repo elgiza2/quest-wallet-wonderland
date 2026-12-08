@@ -3,71 +3,71 @@
     "capability": "code",
     "source": "GitHub",
     "outcome": "import",
-    "status": "pending",
-    "next_action": "Copy inspected source preserving target bootstrap"
+    "status": "verified",
+    "next_action": "Imported 268 source files; preserved target packages and generated integration; 188 tests pass"
   },
   {
     "capability": "schema",
     "source": "connected Supabase",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Compare existing schema with source migrations"
+    "status": "verified",
+    "next_action": "Applied source withdrawal fixes and notification schema to connected external Supabase"
   },
   {
     "capability": "records",
     "source": "connected Supabase",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Check counts without exporting private records"
+    "next_action": "Connected database has 3 players and 2 tasks; source config names different Supabase project aigxhilqgakfjveqyubi; request sanitized CSV/JSON exports if source records must move"
   },
   {
     "capability": "auth identities",
     "source": "Telegram and Supabase admin",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Verify signed Telegram input; existing external Supabase cannot be moved to Cloud in this project"
+    "next_action": "Telegram token matches OddsX_ArenaBot; signed player/admin flows require real Telegram session; external Supabase connection prevents Cloud migration in this project"
   },
   {
     "capability": "authorization",
     "source": "server Telegram verification and database roles",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Run security and regression tests"
+    "status": "partially_verified",
+    "next_action": "Unsigned webhook/job calls rejected with 401; source permission tests pass; real player/admin access remains unverified; 7 existing RLS-no-policy informational findings"
   },
   {
     "capability": "uploaded file bytes",
     "source": "bundled asset pointers",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Verify rendered assets"
+    "status": "verified",
+    "next_action": "Downloaded and uploaded all 88 original media assets; desktop/mobile show no broken images"
   },
   {
     "capability": "external providers",
     "source": "Telegram, TON, Monetag, market prices",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Check configured credentials and safe calls"
+    "next_action": "Telegram getMe and getWebhookInfo verified; TON/payment paths not live-tested; Monetag postback secret missing"
   },
   {
     "capability": "public endpoints",
     "source": "Telegram webhook, ads callback, TON manifest, daily post",
     "outcome": "preserve",
-    "status": "pending",
-    "next_action": "Verify caller checks and cutover addresses"
+    "status": "partially_verified",
+    "next_action": "Imported all endpoints; webhook and jobs reject unauthenticated calls; ad endpoint returns 503 until configured"
   },
   {
     "capability": "callbacks",
     "source": "Telegram webhook",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Inspect current registration before changing"
+    "next_action": "Existing webhook remains on utya-quest-and-reward-hub.lovable.app; new destination awaits publication and user approval"
   },
   {
     "capability": "schedules",
     "source": "daily-post job",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Inspect schedule configuration"
+    "next_action": "Daily-post endpoint preserved; cron schema absent in connected database; existing external schedule cannot be verified"
   },
   {
     "capability": "secrets",
@@ -81,13 +81,13 @@
     "source": "bot and published origins",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Report required URL changes"
+    "next_action": "Publish first; user question open about moving bot; wallet/public image origins still point to original published site"
   },
   {
     "capability": "verification",
     "source": "browser and source tests",
     "outcome": "verify",
-    "status": "pending",
-    "next_action": "Run tests and preview flows"
+    "status": "partially_verified",
+    "next_action": "10 pages checked at desktop/mobile with no runtime errors; practice game start/input/pause/resume/exit verified; signed reward, payment, admin and original-user flows require real user interaction"
   }
 ]

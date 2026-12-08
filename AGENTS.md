@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported application
+- Keep the target TanStack bootstrap, pinned framework versions, and generated Supabase integration files when importing source; this preserves runtime compatibility and the connected backend.
+- Retain signed Telegram Mini App authentication for player actions and server-verified roles for admin operations; never trust browser-supplied identities or balances.
+- Use the connected external Supabase project in this import; this project cannot enable Lovable Cloud while that connection exists.
+- Preserve existing bot webhook and public wallet origins until a new published destination is approved; changing them early interrupts the live bot.

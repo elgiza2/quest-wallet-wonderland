@@ -1,5 +1,12 @@
 # Repository import
-- [ ] Import inspected source and preserve framework versions.
-- [ ] Compare connected database and apply source compatibility updates.
-- [ ] Verify assets, routes, tests, and Telegram configuration.
-- [ ] Report any data, credentials, and cutover blockers.
+- [x] Import inspected source and preserve framework versions.
+- [x] Compare connected database and apply source compatibility updates.
+- [x] Verify assets, routes, tests, and Telegram configuration.
+- [x] Report data, credentials, and cutover blockers in handoff.
+
+## Waiting on user or external setup
+- [ ] Existing source records: CSV/JSON table and user exports are not included.
+- [ ] Bot cutover: publication and user choice are required before changing live URLs.
+- [ ] Live rewarded ads: Monetag callback secret is not configured.
+- [ ] Signed player/admin and TON payments: require real Telegram and wallet interaction.
+- [ ] Daily posts schedule: external scheduler configuration is not supplied.

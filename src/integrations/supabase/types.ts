@@ -295,6 +295,42 @@ export type Database = {
           },
         ]
       }
+      lumi_request_notifications: {
+        Row: {
+          claim_token: string | null
+          claimed_at: string | null
+          phase: string
+          recipient_id: number
+          request_id: string
+          sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          claim_token?: string | null
+          claimed_at?: string | null
+          phase: string
+          recipient_id: number
+          request_id: string
+          sent_at?: string | null
+        }
+        Update: {
+          claim_token?: string | null
+          claimed_at?: string | null
+          phase?: string
+          recipient_id?: number
+          request_id?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lumi_request_notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "lumi_manual_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lumi_shop_orders: {
         Row: {
           charge_id: string | null
@@ -429,6 +465,10 @@ export type Database = {
       }
       lumi_begin_video: {
         Args: { p_ad: string; p_game: string; p_player: number; p_seed: number }
+        Returns: string
+      }
+      lumi_claim_request_notification: {
+        Args: { p_phase: string; p_recipient: number; p_request: string }
         Returns: string
       }
       lumi_confirm_ad: { Args: { p_view: string }; Returns: boolean }

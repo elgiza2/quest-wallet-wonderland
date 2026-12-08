@@ -6,8 +6,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { AppScreen } from "@/components/gram/AppScreen";
 import { Button } from "@/components/ui/button";
-import { lovable } from "@/integrations/lovable";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { getWebApp } from "@/lib/telegram";
 import {
@@ -98,20 +96,9 @@ function AdminPage() {
             variant="outline"
             className="w-full"
             onClick={async () => {
-              const result = await lovable.auth.signInWithOAuth("lovable", {
-                redirect_uri: window.location.origin + "/101",
-              });
-              if (result.error) toast.error(result.error.message);
-            }}
-          >
-            <LovableMark /> Continue with Lovable
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={async () => {
-              const result = await lovable.auth.signInWithOAuth("google", {
-                redirect_uri: window.location.origin + "/101",
+              const result = await supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: { redirectTo: window.location.origin + "/101" },
               });
               if (result.error) toast.error(result.error.message);
             }}
