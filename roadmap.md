@@ -30,4 +30,4 @@
 ## Final requested release
 - [x] Removed the selected heading row; desktop and mobile rendering checked without runtime errors.
 - [x] Fix START photo delivery: actual welcome photo delivered to the verified community owner using the public-image fallback.
-- [ ] Publish these changes and verify current Telegram links.
+- [x] Published changes; Telegram START command, webhook and menu links verified. Published reconciliation returned 200 with four pending checks and no failed checks; settled payments and sent notifications unchanged.

@@ -23,3 +23,5 @@ Rule: horse purchase and withdrawal requests notify the community owner and veri
 Validation: 198 tests passed; latest changed modules rechecked (13 tests). Real callback returned 200, four pending checks and zero confirmations; paid/closed requests and sent notification rows compared before and after and unchanged. A new funded wallet purchase and manual withdrawal completion through signed Telegram UI have not been performed.
 
 Published follow-up: TON API returned 429 from the published worker. Both manual and shop payments now share a finalized TON Center fallback. Five new regression tests pass; a real TON Center transfer matched the same primary-provider event ID without writing any payment record.
+
+Final live verification: after the provider-fallback release, the authenticated published callback returned 200 with four pending checks, zero confirmations and zero failures. Paid/closed records and sent notification rows were unchanged. Home label removal was verified on desktop/mobile and on the published page; the Telegram menu and webhook both use the approved published origin.
