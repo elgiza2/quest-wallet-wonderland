@@ -8,7 +8,7 @@ export const COMMUNITY_CHAT = "@NeonHorseClub";
 export const APP_LINK = `https://t.me/${BOT_USERNAME}?startapp`;
 
 /** Public address of the Mini App; image URLs in bot messages resolve against it. */
-export const MINI_APP_URL = "https://utya-quest-and-reward-hub.lovable.app";
+export const MINI_APP_URL = "https://quest-wallet-wonderland.lovable.app";
 
 /** Opens the bot chat with the inviter's referral code for /start. */
 export const inviteLink = (userId: number | null) =>

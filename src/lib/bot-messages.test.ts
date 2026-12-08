@@ -17,19 +17,19 @@ describe("start message", () => {
 
   it("opens the published app directly inside Telegram without depending on a configured main app", () => {
     expect(buildStartMessage("Omar", null).keyboard[0]?.[0]).toMatchObject({
-      web_app: { url: "https://utya-quest-and-reward-hub.lovable.app" },
+      web_app: { url: "https://quest-wallet-wonderland.lovable.app" },
     });
   });
 
   it("opens the admin at /101 inside Telegram", () => {
     expect(buildAdminMessage().keyboard[0]?.[0]).toMatchObject({
-      web_app: { url: "https://utya-quest-and-reward-hub.lovable.app/101" },
+      web_app: { url: "https://quest-wallet-wonderland.lovable.app/101" },
     });
   });
 
   it("uses direct Mini App buttons for private games and hint replies", () => {
-    expect(buildGamesMessage().keyboard[0]?.[0]).toMatchObject({ web_app: { url: "https://utya-quest-and-reward-hub.lovable.app/games" } });
-    expect(buildHintMessage().keyboard[0]?.[0]).toMatchObject({ web_app: { url: "https://utya-quest-and-reward-hub.lovable.app" } });
+    expect(buildGamesMessage().keyboard[0]?.[0]).toMatchObject({ web_app: { url: "https://quest-wallet-wonderland.lovable.app/games" } });
+    expect(buildHintMessage().keyboard[0]?.[0]).toMatchObject({ web_app: { url: "https://quest-wallet-wonderland.lovable.app" } });
   });
 
   it("sends the current community URL in both welcome keyboards", () => {

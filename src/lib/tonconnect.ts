@@ -1,6 +1,6 @@
 /** Wallets fetch the manifest themselves, so it must be on a publicly reachable host. */
 export const PUBLISHED_APP_ORIGIN =
-  "https://utya-quest-and-reward-hub.lovable.app";
+  "https://quest-wallet-wonderland.lovable.app";
 
 /** Use the published public endpoint, never a temporary development deployment. */
 export const TON_MANIFEST_URL =

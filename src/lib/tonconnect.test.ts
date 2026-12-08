@@ -4,10 +4,10 @@ import { PUBLISHED_APP_ORIGIN, TON_MANIFEST_URL, tonManifestUrl } from "./toncon
 describe("wallet manifest", () => {
   it("uses the public API manifest for preview wallet connections", () => {
     expect(TON_MANIFEST_URL).toBe(
-      "https://utya-quest-and-reward-hub.lovable.app/api/public/tonconnect-manifest.json",
+      "https://quest-wallet-wonderland.lovable.app/api/public/tonconnect-manifest.json",
     );
     expect(PUBLISHED_APP_ORIGIN).toBe(
-      "https://utya-quest-and-reward-hub.lovable.app",
+      "https://quest-wallet-wonderland.lovable.app",
     );
     expect(tonManifestUrl()).toBe(TON_MANIFEST_URL);
   });
@@ -18,12 +18,12 @@ describe("wallet manifest", () => {
       configurable: true,
       value: {
         ...original,
-        host: "utya-quest-and-reward-hub.lovable.app",
-        origin: "https://utya-quest-and-reward-hub.lovable.app",
+        host: "quest-wallet-wonderland.lovable.app",
+        origin: "https://quest-wallet-wonderland.lovable.app",
       },
     });
     expect(tonManifestUrl()).toBe(
-      "https://utya-quest-and-reward-hub.lovable.app/api/public/tonconnect-manifest.json",
+      "https://quest-wallet-wonderland.lovable.app/api/public/tonconnect-manifest.json",
     );
     Object.defineProperty(window, "location", { configurable: true, value: original });
   });

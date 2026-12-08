@@ -7,11 +7,11 @@
 
 ## Waiting on user or external setup
 - [ ] Existing source records: CSV/JSON table and user exports are not included.
-- [ ] Bot cutover: publication and user choice are required before changing live URLs.
+- [ ] Bot cutover: approved; waiting for the new published site before changing live Telegram settings.
 - [ ] Live rewarded ads: Monetag callback secret is not configured.
 - [ ] Signed player/admin and TON payments: require real Telegram and wallet interaction.
 - [ ] Daily posts schedule: external scheduler configuration is not supplied.
 
 ## Current changes
 - [x] Make the selected home horse panel very transparent.
-- [ ] Publish the current app and update Telegram /start webhook and app links: waiting for explicit publication approval.
+- [ ] Publish the current app and update Telegram /start webhook and app links: publication requested; verifying deployment and updating Telegram.
