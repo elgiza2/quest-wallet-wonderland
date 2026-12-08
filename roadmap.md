@@ -15,3 +15,8 @@
 ## Current changes
 - [x] Make the selected home horse panel very transparent.
 - [x] Publish the current app and update Telegram /start webhook and app links: live scripts contain the new origin, webhook and menu confirmed, and 19 targeted tests pass.
+
+## Payment verification fix
+- [ ] Reproduce and fix the affected payment: blocked on the user's TON transaction link; current pending fee comments have no matching confirmed transfer in the receiver's retrieved history.
+- [x] Run payment regression tests: 50 tests pass across wallet, horse purchases, shop, checkout and TON matching; live provider history validates but does not match the pending fee.
+- [ ] Verify the user's affected payment end-to-end after identifying its transaction and request.
