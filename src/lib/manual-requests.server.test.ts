@@ -75,9 +75,14 @@ describe('automatic manual fulfillment requests', () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
   it('automatically checks pending TON payments but leaves unmatched payments unconfirmed', async () => {
-    const result = await reconcileManualRequests(123);
+    const result = await reconcileManualRequests();
     expect(result.checked).toBe(1); expect(result.confirmed).toBe(0);
     expect(mocks.rpc.mock.calls.some(([method]) => method === 'lumi_confirm_manual_payment')).toBe(false);
+  });
+  it('does not scan TON providers again when a player only opens their request history', async () => {
+    const result = await reconcileManualRequests(123);
+    expect(result.checked).toBe(0);
+    expect(mocks.fetch).not.toHaveBeenCalled();
   });
   it('does not modify paid requests while retrying only their unsent notifications', async () => {
     mocks.request.status = 'paid'; mocks.claim = false;

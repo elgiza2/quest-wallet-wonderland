@@ -13,7 +13,8 @@ import { useMining } from "@/hooks/use-mining";
 import { COIN_SYMBOL, SERVERS } from "@/lib/mining";
 import { serverImages } from "@/lib/server-images";
 import { shortAddress } from "@/lib/payments";
-import { SHOP_CHAIN, submitShopCheckout } from "@/lib/shop-checkout";
+import { SHOP_CHAIN, saveSubmission, submitShopCheckout } from "@/lib/shop-checkout";
+import { paymentPollInterval } from "@/lib/manual-requests";
 import { createManualPayment, readManualRequests, submitManualPayment, verifyManualPayment } from "@/lib/manual-requests.functions";
 import { getWebApp } from "@/lib/telegram";
 import { useTiltGroup } from "@/lib/tilt";
@@ -60,14 +61,22 @@ export function ServersPage() {
       if (request && !busy) {
         try {
           const result = await verify({ data: { initData, requestId: request.id } });
-          if (result.status !== "pending") return readRequests({ data: { initData } });
+          if (result.status !== "pending") {
+            toast.success("Payment confirmed. Your horse is queued for manual admin delivery.");
+            return readRequests({ data: { initData } });
+          }
         } catch { /* The request remains visible and can be checked manually. */ }
       }
       return history;
     },
     enabled: Boolean(initData),
     retry: false,
-    refetchInterval: query => query.state.data?.some(request => request.kind === "horse" && request.status === "pending") ? 15000 : false,
+    // Live payments are rechecked automatically; abandoned ones stop polling the TON providers.
+    refetchInterval: query => {
+      const intervals = (query.state.data ?? []).filter(request => request.kind === "horse" && request.status === "pending")
+        .map(request => paymentPollInterval(request, Date.now())).filter(value => value !== null);
+      return intervals.length ? Math.min(...intervals) : false;
+    },
     refetchOnWindowFocus: "always",
   });
   const selectedRequest = requests.data?.find(request => request.kind === "horse" && request.server_id === selectedId && ["pending", "paid"].includes(request.status));
@@ -116,12 +125,9 @@ export function ServersPage() {
           } finally { setWalletApprovalOpen(false); }
         },
       });
-      try {
-        await markSubmitted({ data: { initData, requestId, reference: walletReference } });
-      } catch {
-        toast.info("Transfer sent. Checking TON directly; do not pay again.");
-      }
-      toast.info("Transfer submitted. Checking TON before notifying the admin.");
+      // The transfer already left the wallet: keep recording it, then confirm it automatically.
+      await saveSubmission(() => markSubmitted({ data: { initData, requestId, reference: walletReference } }));
+      toast.info("Transfer sent. Confirming it automatically — no need to pay again.");
       await check(requestId);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Purchase not completed. Your wallet may have cancelled the transaction.");

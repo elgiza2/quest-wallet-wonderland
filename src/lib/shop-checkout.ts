@@ -15,3 +15,10 @@ export async function submitShopCheckout<T>(options: {
   if (!result.boc) throw new Error('Your wallet did not confirm submission. Check your purchases before trying again.');
   return order.id;
 }
+/** The transfer already left the wallet, so recording it is retried instead of surfacing an error. */
+export async function saveSubmission(save: () => Promise<unknown>, attempts = 3) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try { await save(); return true; } catch { /* retry; the server still finds the transfer by its memo */ }
+  }
+  return false;
+}

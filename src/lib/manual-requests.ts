@@ -24,3 +24,15 @@ export function canResolveManualRequest(kind: string, status: string, resolution
   }
   return kind === 'withdrawal' && status === 'requested';
 }
+
+/** A payment is still being followed when the wallet approved it or it was opened recently. */
+export const ACTIVE_PAYMENT_WINDOW_MS = 30 * 60 * 1000;
+export function isActivePayment(request: { submitted_at: string | null; created_at: string }, now: number) {
+  return request.submitted_at !== null || now - new Date(request.created_at).getTime() < ACTIVE_PAYMENT_WINDOW_MS;
+}
+
+/** How often an open screen rechecks a pending payment; null stops rechecking abandoned ones. */
+export function paymentPollInterval(request: { submitted_at: string | null; created_at: string } | undefined, now: number) {
+  if (!request || !isActivePayment(request, now)) return null;
+  return request.submitted_at !== null ? 6000 : 20000;
+}

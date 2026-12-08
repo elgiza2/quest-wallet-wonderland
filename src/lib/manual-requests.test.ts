@@ -31,3 +31,16 @@ describe('manual fulfillment rules', () => {
     expect(canResolveManualRequest('withdrawal', 'completed', 'reject')).toBe(false);
   });
 });
+
+import { paymentPollInterval as pollInterval } from './manual-requests';
+describe('automatic payment follow-up', () => {
+  const now = Date.parse('2026-12-08T10:00:00Z');
+  it('rechecks a wallet-approved payment every few seconds, however old', () => {
+    expect(pollInterval({ submitted_at: '2026-12-08T03:00:00Z', created_at: '2026-12-08T03:00:00Z' }, now)).toBe(6000);
+  });
+  it('follows a freshly opened payment and stops following one abandoned for over 30 minutes', () => {
+    expect(pollInterval({ submitted_at: null, created_at: '2026-12-08T09:45:00Z' }, now)).toBe(20000);
+    expect(pollInterval({ submitted_at: null, created_at: '2026-12-08T09:29:00Z' }, now)).toBeNull();
+    expect(pollInterval(undefined, now)).toBeNull();
+  });
+});

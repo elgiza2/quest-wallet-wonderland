@@ -34,3 +34,7 @@
 - [x] Removed the selected heading row; desktop and mobile rendering checked without runtime errors.
 - [x] Fix START photo delivery: actual welcome photo delivered to the verified community owner using the public-image fallback.
 - [x] Published changes; Telegram START command, webhook and menu links verified. Published reconciliation returned 200 with four pending checks and no failed checks; settled payments and sent notifications unchanged.
+
+## Fee payment stability (Dec 8)
+- [x] Stop the 0.22 TON fee and horse payments from hanging: rate-limited reads retry, checks time out, player checks stay pending instead of erroring, abandoned requests stop polling, live ones recheck every 6s. 208 tests pass; a real past 0.22 payment confirms 6/6 from the sandbox.
+- [ ] After the fix: refresh Telegram START button/menu/webhook links and publish.

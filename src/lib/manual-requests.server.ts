@@ -160,7 +160,8 @@ export async function markManualPaymentSubmitted(playerId: number, requestId: st
   return { ok: true };
 }
 
-export async function verifyManualPayment(playerId: number, requestId: string, context?: TonConfirmationContext) {
+/** `tolerant` keeps a player's check pending, instead of failing, while TON providers are busy. */
+export async function verifyManualPayment(playerId: number, requestId: string, context?: TonConfirmationContext, tolerant = false) {
   const request = await requestDetails(requestId);
   if (request.player_id !== playerId) throw new Error('Request not found.');
   if (request.status === 'paid' || request.status === 'completed') {
@@ -171,7 +172,14 @@ export async function verifyManualPayment(playerId: number, requestId: string, c
   const destination = Address.parse(PAYMENT_ADDRESS).toRawString();
   const after = Math.floor(new Date(request.created_at).getTime() / 1000) - 30;
   const comment = manualPaymentComment(request.id);
-  const charge = await findConfirmedTonPayment(destination, request.ton_nano, comment, after, context);
+  let charge: string | null;
+  try {
+    charge = await findConfirmedTonPayment(destination, request.ton_nano, comment, after, context);
+  } catch (cause) {
+    if (!tolerant) throw cause;
+    console.error('TON confirmation delayed', cause instanceof Error ? cause.message : 'Check failed');
+    return { status: 'pending' };
+  }
   if (!charge) return { status: 'pending' };
   const { data: saved, error } = await supabaseAdmin.rpc('lumi_confirm_manual_payment', {
     p_request: request.id,
@@ -209,7 +217,9 @@ export async function reconcileManualRequests(playerId?: number) {
   let checked = 0, confirmed = 0, notified = 0, failed = 0;
   for (const request of [...(requests ?? []), ...(paidRequests ?? [])]) {
     try {
-      if (request.status === 'pending' && (request.kind === 'fee' || request.kind === 'horse')) {
+      // A player's screen confirms its own payment directly; only the admin refresh and scheduled job scan every pending one.
+      const followed = playerId === undefined;
+      if (followed && request.status === 'pending' && (request.kind === 'fee' || request.kind === 'horse')) {
         const result = await verifyManualPayment(request.player_id, request.id, context);
         checked += 1;
         if (result.status === 'paid' || result.status === 'completed') confirmed += 1;

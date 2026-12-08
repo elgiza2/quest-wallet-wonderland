@@ -33,7 +33,8 @@ import {
 import { shortAddress } from "@/lib/payments";
 import coinIcon from "@/assets/x-empire-icon.png.asset.json";
 import { getWebApp, haptic } from "@/lib/telegram";
-import { SHOP_CHAIN, submitShopCheckout } from "@/lib/shop-checkout";
+import { SHOP_CHAIN, saveSubmission, submitShopCheckout } from "@/lib/shop-checkout";
+import { paymentPollInterval } from "@/lib/manual-requests";
 import { createManualPayment, readManualRequests, requestManualWithdrawal, submitManualPayment, verifyManualPayment } from "@/lib/manual-requests.functions";
 import { toast } from "sonner";
 
@@ -129,6 +130,7 @@ function WalletPage() {
         try {
           const result = await verifyPayment({ data: { initData, requestId: pendingFee.id } });
           if (result.status !== "pending") {
+            toast.success("Wallet verification payment confirmed.");
             await client.invalidateQueries({ queryKey: ["lumi-mining"] });
             return readRequests({ data: { initData } });
           }
@@ -138,7 +140,12 @@ function WalletPage() {
     },
     enabled: Boolean(initData),
     retry: false,
-    refetchInterval: query => query.state.data?.some(request => request.kind === "fee" && request.status === "pending") ? 15000 : false,
+    // Live payments are rechecked automatically; abandoned ones stop polling the TON providers.
+    refetchInterval: query => {
+      const intervals = (query.state.data ?? []).filter(request => request.kind === "fee" && request.status === "pending")
+        .map(request => paymentPollInterval(request, Date.now())).filter(value => value !== null);
+      return intervals.length ? Math.min(...intervals) : false;
+    },
     refetchOnWindowFocus: "always",
   });
   const feeRequest = requests.data?.find(request => request.kind === "fee" && request.status === "pending");
@@ -182,12 +189,9 @@ function WalletPage() {
           } finally { setWalletApprovalOpen(false); }
         },
       });
-      try {
-        await markSubmitted({ data: { initData, requestId, reference: walletReference } });
-      } catch {
-        toast.info("Transfer sent. Checking TON directly; do not pay again.");
-      }
-      toast.info("Verification transfer submitted. Checking TON now.");
+      // The transfer already left the wallet: keep recording it, then confirm it automatically.
+      await saveSubmission(() => markSubmitted({ data: { initData, requestId, reference: walletReference } }));
+      toast.info("Transfer sent. Confirming it automatically — no need to pay again.");
       await checkFee(requestId);
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Payment was not completed.");

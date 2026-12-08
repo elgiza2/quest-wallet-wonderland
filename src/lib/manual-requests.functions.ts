@@ -36,7 +36,7 @@ export const verifyManualPayment = createServerFn({ method: 'POST' })
     const { telegramIdentity } = await import('./lumi-identity.server');
     const user = await telegramIdentity(data.initData);
     const { verifyManualPayment: verify } = await import('./manual-requests.server');
-    return verify(user.id, data.requestId);
+    return verify(user.id, data.requestId, undefined, true);
   });
 
 export const readManualRequests = createServerFn({ method: 'POST' })

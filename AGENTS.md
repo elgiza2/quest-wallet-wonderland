@@ -40,3 +40,4 @@ use the editor.
 - Retry a welcome photo with its approved public asset URL when worker self-fetch fails; this preserves photo delivery without exposing arbitrary image hosts.
 
 - Use the shared TON confirmation helper for manual and game-shop payments, falling back to finalized TON Center transfers when TON API fails; share provider reads within each batch without sharing payment authorization.
+- Player screens confirm their own TON payment with one tolerant direct check and poll only live payments; full pending scans stay with the admin refresh and scheduled job, and limited provider reads are retried, because keyless TON providers rate-limit shared worker addresses. Optional `TONCENTER_API_KEY` / `TONAPI_KEY` secrets are sent when present.
