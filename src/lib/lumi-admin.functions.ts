@@ -9,6 +9,8 @@ export const adminOverview = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "no-store");
     const { requireLumiAdmin } = await import("./lumi-admin.server");
     await requireLumiAdmin(data.initData);
+    const { reconcileManualRequests } = await import('./manual-requests.server');
+    await reconcileManualRequests();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
     const [players, tasks, games, payments, posts, pendingAccounts, ads, allPayments, dayPayments] = await Promise.all([

@@ -23,6 +23,7 @@ import { Route as WheelRouteImport } from './routes/wheel'
 import { Route as ApiPublicTonconnectManifestDotjsonRouteImport } from './routes/api/public/tonconnect-manifest[.]json'
 import { Route as ApiPublicAdsPostbackRouteImport } from './routes/api/public/ads/postback'
 import { Route as ApiPublicJobsDailyPostRouteImport } from './routes/api/public/jobs/daily-post'
+import { Route as ApiPublicJobsManualRequestsRouteImport } from './routes/api/public/jobs/manual-requests'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -97,6 +98,12 @@ const ApiPublicJobsDailyPostRoute = ApiPublicJobsDailyPostRouteImport.update({
   path: '/api/public/jobs/daily-post',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsManualRequestsRoute =
+  ApiPublicJobsManualRequestsRouteImport.update({
+    id: '/api/public/jobs/manual-requests',
+    path: '/api/public/jobs/manual-requests',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTelegramWebhookRoute =
   ApiPublicTelegramWebhookRouteImport.update({
     id: '/api/public/telegram/webhook',
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
   '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
   '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
+  '/api/public/jobs/manual-requests': typeof ApiPublicJobsManualRequestsRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -136,6 +144,7 @@ export interface FileRoutesByTo {
   '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
   '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
   '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
+  '/api/public/jobs/manual-requests': typeof ApiPublicJobsManualRequestsRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesById {
@@ -154,6 +163,7 @@ export interface FileRoutesById {
   '/api/public/tonconnect-manifest.json': typeof ApiPublicTonconnectManifestDotjsonRoute
   '/api/public/ads/postback': typeof ApiPublicAdsPostbackRoute
   '/api/public/jobs/daily-post': typeof ApiPublicJobsDailyPostRoute
+  '/api/public/jobs/manual-requests': typeof ApiPublicJobsManualRequestsRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRouteTypes {
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/api/public/tonconnect-manifest.json'
     | '/api/public/ads/postback'
     | '/api/public/jobs/daily-post'
+    | '/api/public/jobs/manual-requests'
     | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | '/api/public/tonconnect-manifest.json'
     | '/api/public/ads/postback'
     | '/api/public/jobs/daily-post'
+    | '/api/public/jobs/manual-requests'
     | '/api/public/telegram/webhook'
   id:
     | '__root__'
@@ -207,6 +219,7 @@ export interface FileRouteTypes {
     | '/api/public/tonconnect-manifest.json'
     | '/api/public/ads/postback'
     | '/api/public/jobs/daily-post'
+    | '/api/public/jobs/manual-requests'
     | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -225,6 +238,7 @@ export interface RootRouteChildren {
   ApiPublicTonconnectManifestDotjsonRoute: typeof ApiPublicTonconnectManifestDotjsonRoute
   ApiPublicAdsPostbackRoute: typeof ApiPublicAdsPostbackRoute
   ApiPublicJobsDailyPostRoute: typeof ApiPublicJobsDailyPostRoute
+  ApiPublicJobsManualRequestsRoute: typeof ApiPublicJobsManualRequestsRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
 
@@ -328,6 +342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsDailyPostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/manual-requests': {
+      id: '/api/public/jobs/manual-requests'
+      path: '/api/public/jobs/manual-requests'
+      fullPath: '/api/public/jobs/manual-requests'
+      preLoaderRoute: typeof ApiPublicJobsManualRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram/webhook': {
       id: '/api/public/telegram/webhook'
       path: '/api/public/telegram/webhook'
@@ -354,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicTonconnectManifestDotjsonRoute,
   ApiPublicAdsPostbackRoute: ApiPublicAdsPostbackRoute,
   ApiPublicJobsDailyPostRoute: ApiPublicJobsDailyPostRoute,
+  ApiPublicJobsManualRequestsRoute: ApiPublicJobsManualRequestsRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport

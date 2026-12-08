@@ -7,6 +7,8 @@ import { manualPaymentComment, manualPaymentTon, type ManualPaymentKind } from '
 import { PAYMENT_ADDRESS } from './payments';
 import { matchTonPayment } from './ton-payment';
 import { notificationAction, notificationPhase } from './request-notification';
+import { requestRecipients } from './request-recipients';
+import { SERVERS } from './mining';
 
 function normalizeWallet(wallet: string) {
   return Address.parse(wallet).toRawString();
@@ -40,40 +42,40 @@ async function deliverAdminNotification(id: string) {
   const phase = notificationPhase(request.kind, request.status);
   if (!phase) return 0;
   const { data: player } = await supabaseAdmin.from('lumi_players').select('first_name').eq('id', request.player_id).single();
-  const { data: roles } = await supabaseAdmin.from('lumi_telegram_roles').select('user_id').eq('role', 'admin');
-  const recipients = new Set<number>((roles ?? []).map(role => role.user_id));
+  const { data: roles, error: rolesError } = await supabaseAdmin.from('lumi_telegram_roles').select('user_id').eq('role', 'admin');
+  if (rolesError) throw new Error('Could not load request administrators.');
+  let communityAdmins: unknown = null;
   try {
-    const administrators = await telegramCall('getChatAdministrators', { chat_id: COMMUNITY_CHAT }) as Array<{
-      status: string;
-      is_anonymous?: boolean;
-      user: { id: number };
-    }>;
-    for (const admin of administrators) {
-      if (admin.status === 'creator' && !admin.is_anonymous) recipients.add(admin.user.id);
-    }
+    communityAdmins = await telegramCall('getChatAdministrators', { chat_id: COMMUNITY_CHAT });
   } catch {
     // The stored request remains available in /101 even if Telegram lookup fails.
   }
+  const recipients = requestRecipients((roles ?? []).map(role => role.user_id), communityAdmins);
+  if (!recipients.length) throw new Error('No verified administrator can receive this request.');
+  const horse = SERVERS.find(item => item.id === request.server_id);
   const subject = request.kind === 'withdrawal'
     ? `Withdrawal: ${request.amount} ${request.asset}`
     : request.kind === 'horse'
-      ? `Horse delivery: ${request.server_id}`
+      ? `Horse delivery: ${horse?.name ?? request.server_id}`
       : 'Wallet verification fee paid';
   const lines = [
     'New STONE manual request',
     subject,
     `Player: ${player?.first_name || 'Telegram player'} (${request.player_id})`,
     `Request: ${request.id}`,
+    `Status: ${request.status}`,
+    request.ton_nano ? `Payment: ${request.ton_nano / 1e9} TON` : '',
     request.wallet_address ? `Wallet: ${request.wallet_address}` : '',
     request.charge_id ? `TON event: ${request.charge_id}` : '',
     notificationAction(phase, request.kind),
   ].filter(Boolean);
-  let sent = 0;
+  let sent = 0, deliveryFailures = 0;
   for (const chatId of recipients) {
     const { data: claim, error: claimError } = await supabaseAdmin.rpc('lumi_claim_request_notification', {
       p_request: id, p_phase: phase, p_recipient: chatId,
     });
-    if (claimError || !claim) continue;
+    if (claimError) throw new Error('Could not reserve the request notification.');
+    if (!claim) continue;
     try {
       await telegramCall('sendMessage', {
         chat_id: chatId,
@@ -83,15 +85,18 @@ async function deliverAdminNotification(id: string) {
       await supabaseAdmin.from('lumi_request_notifications').update({ sent_at: new Date().toISOString() })
         .eq('request_id', id).eq('phase', phase).eq('recipient_id', chatId).eq('claim_token', claim);
       sent += 1;
-    } catch {
+    } catch (error) {
+      deliveryFailures += 1;
+      console.error('Manual request Telegram delivery failed', error instanceof Error ? error.message : 'Delivery failed');
       await supabaseAdmin.from('lumi_request_notifications').update({ claimed_at: null, claim_token: null })
         .eq('request_id', id).eq('phase', phase).eq('recipient_id', chatId).eq('claim_token', claim).is('sent_at', null);
     }
   }
+  if (deliveryFailures) throw new Error('Some administrator notifications remain pending.');
   return sent;
 }
 
-async function notifyAdmins(id: string) {
+export async function notifyAdmins(id: string) {
   try { return await deliverAdminNotification(id); }
   catch (error) {
     console.error('Manual request notification remains pending', error instanceof Error ? error.message : 'Delivery failed');
@@ -188,12 +193,48 @@ export async function verifyManualPayment(playerId: number, requestId: string) {
 }
 
 export async function listManualRequests(playerId: number) {
+  await reconcileManualRequests(playerId);
   const { data, error } = await supabaseAdmin.from('lumi_manual_requests').select('*').eq('player_id', playerId).order('created_at', { ascending: false }).limit(30);
   if (error) throw new Error('Could not load your requests.');
-  for (const request of (data ?? []).filter(row => notificationPhase(row.kind, row.status)).slice(0, 5)) {
-    try { await notifyAdmins(request.id); } catch { /* Retry on the next authenticated refresh. */ }
-  }
   return data ?? [];
+}
+
+/** Bounded retries: a verified payment queues delivery, never performs fulfillment. */
+export async function reconcileManualRequests(playerId?: number) {
+  let query = supabaseAdmin.from('lumi_manual_requests').select('*')
+    .in('status', ['pending', 'requested']).order('updated_at').limit(10);
+  if (playerId !== undefined) query = query.eq('player_id', playerId);
+  const { data: requests, error } = await query;
+  if (error) throw new Error('Could not load pending manual requests.');
+  let paidQuery = supabaseAdmin.from('lumi_manual_requests').select('*')
+    .eq('status', 'paid').order('created_at', { ascending: false }).limit(10);
+  if (playerId !== undefined) paidQuery = paidQuery.eq('player_id', playerId);
+  const { data: paidRequests, error: paidError } = await paidQuery;
+  if (paidError) throw new Error('Could not load payment notification retries.');
+  let checked = 0, confirmed = 0, notified = 0, failed = 0;
+  for (const request of [...(requests ?? []), ...(paidRequests ?? [])]) {
+    try {
+      if (request.status === 'pending' && (request.kind === 'fee' || request.kind === 'horse')) {
+        const result = await verifyManualPayment(request.player_id, request.id);
+        checked += 1;
+        if (result.status === 'paid' || result.status === 'completed') confirmed += 1;
+      }
+    } catch (cause) {
+      failed += 1;
+      console.error('Manual request reconciliation remains pending', cause instanceof Error ? cause.message : 'Check failed');
+    }
+    try { notified += await deliverAdminNotification(request.id); }
+    catch (cause) {
+      failed += 1;
+      console.error('Manual request notification retry failed', cause instanceof Error ? cause.message : 'Delivery failed');
+    }
+    // Rotate the bounded batch without overwriting a concurrent payment or fulfillment.
+    if (request.status === 'pending' || request.status === 'requested') {
+      await supabaseAdmin.from('lumi_manual_requests').update({ updated_at: new Date().toISOString() })
+        .eq('id', request.id).eq('status', request.status);
+    }
+  }
+  return { checked, confirmed, notified, failed };
 }
 
 export async function requestWithdrawal(playerId: number, asset: 'X' | 'GRAM', wallet: string) {

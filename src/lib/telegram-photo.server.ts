@@ -14,13 +14,19 @@ export async function sendTelegramPhoto(
     !source.pathname.startsWith("/__l5e/assets-v1/")
   )
     throw new Error("Invalid bot image.");
-  const image = await fetch(source.href);
-  if (!image.ok) throw new Error("Could not load the welcome image.");
-  const bytes = await image.arrayBuffer();
-  if (bytes.byteLength > 10 * 1024 * 1024) throw new Error("Bot image is too large.");
+  let bytes: ArrayBuffer | null = null;
+  try {
+    const image = await fetch(source.href);
+    if (image.ok) bytes = await image.arrayBuffer();
+  } catch {
+    // A worker self-request can fail although the published image is public.
+    // Telegram can fetch that same approved URL from outside the application.
+  }
+  if (bytes && bytes.byteLength > 10 * 1024 * 1024) throw new Error("Bot image is too large.");
   const form = new FormData();
   form.set("chat_id", String(chatId));
-  form.set("photo", new Blob([bytes], { type: "image/jpeg" }), "stone-welcome.jpg");
+  if (bytes) form.set("photo", new Blob([bytes], { type: "image/jpeg" }), "stone-welcome.jpg");
+  else form.set("photo", source.href);
   form.set("caption", caption);
   form.set("parse_mode", "HTML");
   form.set("reply_markup", JSON.stringify({ inline_keyboard: keyboard }));

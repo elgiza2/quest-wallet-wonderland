@@ -29,4 +29,15 @@ describe("Telegram welcome photo delivery", () => {
     await expect(sendTelegramPhoto("test-only-token", 123, "https://example.org/image.jpg", "Welcome", [])).rejects.toThrow("Invalid bot image");
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it('lets Telegram fetch the approved public photo when a worker self-request fails', async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response('Not found', { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ ok: true, result: { photo: [{ file_id: 'remote-photo' }] } }));
+    vi.stubGlobal('fetch', fetcher);
+    await expect(sendTelegramPhoto('test-only-token', 123, photo, 'Welcome', []))
+      .resolves.toEqual({ delivered: true, hasPhoto: true });
+    const body = fetcher.mock.calls[1]?.[1]?.body;
+    if (!(body instanceof FormData)) throw new Error('Photo request is missing');
+    expect(body.get('photo')).toBe(photo);
+  });
 });

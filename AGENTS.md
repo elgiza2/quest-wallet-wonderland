@@ -35,3 +35,6 @@ use the editor.
 - Use the connected external Supabase project in this import; this project cannot enable Lovable Cloud while that connection exists.
 - Keep bot message and TON manifest origins aligned with the approved published site; switch live Telegram settings only after verifying that destination to avoid interrupting the bot.
 - Send Telegram menu settings as form data with a JSON-serialized menu_button, then read them back; nested JSON requests may report success without persisting the URL.
+
+- Reconcile manual requests through the shared bounded server routine from player history, authorized admin refresh and the authenticated external-job endpoint; this keeps payment proofs and notification retries consistent without performing fulfillment.
+- Retry a welcome photo with its approved public asset URL when worker self-fetch fails; this preserves photo delivery without exposing arbitrary image hosts.
