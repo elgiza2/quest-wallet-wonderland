@@ -1,0 +1,93 @@
+[
+  {
+    "capability": "code",
+    "source": "GitHub",
+    "outcome": "import",
+    "status": "pending",
+    "next_action": "Copy inspected source preserving target bootstrap"
+  },
+  {
+    "capability": "schema",
+    "source": "connected Supabase",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Compare existing schema with source migrations"
+  },
+  {
+    "capability": "records",
+    "source": "connected Supabase",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Check counts without exporting private records"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Telegram and Supabase admin",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Verify signed Telegram input; existing external Supabase cannot be moved to Cloud in this project"
+  },
+  {
+    "capability": "authorization",
+    "source": "server Telegram verification and database roles",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Run security and regression tests"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "bundled asset pointers",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Verify rendered assets"
+  },
+  {
+    "capability": "external providers",
+    "source": "Telegram, TON, Monetag, market prices",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Check configured credentials and safe calls"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Telegram webhook, ads callback, TON manifest, daily post",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Verify caller checks and cutover addresses"
+  },
+  {
+    "capability": "callbacks",
+    "source": "Telegram webhook",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect current registration before changing"
+  },
+  {
+    "capability": "schedules",
+    "source": "daily-post job",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect schedule configuration"
+  },
+  {
+    "capability": "secrets",
+    "source": "TELEGRAM_BOT_TOKEN",
+    "outcome": "preserve",
+    "status": "configured",
+    "next_action": "Use existing runtime secret"
+  },
+  {
+    "capability": "cutover",
+    "source": "bot and published origins",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Report required URL changes"
+  },
+  {
+    "capability": "verification",
+    "source": "browser and source tests",
+    "outcome": "verify",
+    "status": "pending",
+    "next_action": "Run tests and preview flows"
+  }
+]
