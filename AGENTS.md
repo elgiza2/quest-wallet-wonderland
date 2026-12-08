@@ -38,3 +38,5 @@ use the editor.
 
 - Reconcile manual requests through the shared bounded server routine from player history, authorized admin refresh and the authenticated external-job endpoint; this keeps payment proofs and notification retries consistent without performing fulfillment.
 - Retry a welcome photo with its approved public asset URL when worker self-fetch fails; this preserves photo delivery without exposing arbitrary image hosts.
+
+- Use the shared TON confirmation helper for manual and game-shop payments, falling back to finalized TON Center transfers when TON API fails; share provider reads within each batch without sharing payment authorization.

@@ -16,8 +16,10 @@ Rule: horse purchase and withdrawal requests notify the community owner and veri
 | Database withdrawal | Existing fee, horse and balance checks read; reserves the correct asset, prohibits duplicates. Unchanged. |
 | Database fulfillment / rejection | Existing manual completion read; horse requires paid status, rejected withdrawal restores reserved balance once. Unchanged. |
 | Database notification claims | Existing per-request, phase, recipient idempotency read. Sent notices unchanged. |
-| Game shop | Separate automatic game-upgrade delivery, not horse fulfillment; existing TON checks read and tests passed. No changes. |
+| Game shop | Separate automatic game-upgrade delivery, not horse fulfillment; uses the same strict TON provider fallback as manual payments. |
 | Legacy mining payment actions | Read: records pending receipts only, does not grant payment or horse ownership. No active purchase screen calls these legacy actions. |
 | START welcome | Worker self-image fetch failure reproduced in a regression test; approved public-image fallback added without falling back to text. |
 
 Validation: 198 tests passed; latest changed modules rechecked (13 tests). Real callback returned 200, four pending checks and zero confirmations; paid/closed requests and sent notification rows compared before and after and unchanged. A new funded wallet purchase and manual withdrawal completion through signed Telegram UI have not been performed.
+
+Published follow-up: TON API returned 429 from the published worker. Both manual and shop payments now share a finalized TON Center fallback. Five new regression tests pass; a real TON Center transfer matched the same primary-provider event ID without writing any payment record.

@@ -5,7 +5,7 @@ import { readPlayer } from './lumi-identity.server';
 import { telegramCall } from './lumi-bot.server';
 import { manualPaymentComment, manualPaymentTon, type ManualPaymentKind } from './manual-requests';
 import { PAYMENT_ADDRESS } from './payments';
-import { matchTonPayment } from './ton-payment';
+import { findConfirmedTonPayment, type TonConfirmationContext } from './ton-confirmation.server';
 import { notificationAction, notificationPhase } from './request-notification';
 import { requestRecipients } from './request-recipients';
 import { SERVERS } from './mining';
@@ -160,7 +160,7 @@ export async function markManualPaymentSubmitted(playerId: number, requestId: st
   return { ok: true };
 }
 
-export async function verifyManualPayment(playerId: number, requestId: string) {
+export async function verifyManualPayment(playerId: number, requestId: string, context?: TonConfirmationContext) {
   const request = await requestDetails(requestId);
   if (request.player_id !== playerId) throw new Error('Request not found.');
   if (request.status === 'paid' || request.status === 'completed') {
@@ -171,16 +171,7 @@ export async function verifyManualPayment(playerId: number, requestId: string) {
   const destination = Address.parse(PAYMENT_ADDRESS).toRawString();
   const after = Math.floor(new Date(request.created_at).getTime() / 1000) - 30;
   const comment = manualPaymentComment(request.id);
-  let charge: string | null = null;
-  let before: string | null = null;
-  for (let page = 0; page < 20; page++) {
-    const response = await fetch(`https://tonapi.io/v2/accounts/${encodeURIComponent(destination)}/events?limit=100&start_date=${after}${before ? `&before_lt=${before}` : ''}`);
-    if (!response.ok) throw new Error(`TON confirmation unavailable (${response.status}). Your request remains pending.`);
-    const body = await response.json() as { events?: unknown[]; next_from?: number };
-    charge = matchTonPayment(body, destination, request.ton_nano, comment, after);
-    if (charge || !body.next_from || (body.events?.length ?? 0) < 100) break;
-    before = String(body.next_from);
-  }
+  const charge = await findConfirmedTonPayment(destination, request.ton_nano, comment, after, context);
   if (!charge) return { status: 'pending' };
   const { data: saved, error } = await supabaseAdmin.rpc('lumi_confirm_manual_payment', {
     p_request: request.id,
@@ -211,11 +202,15 @@ export async function reconcileManualRequests(playerId?: number) {
   if (playerId !== undefined) paidQuery = paidQuery.eq('player_id', playerId);
   const { data: paidRequests, error: paidError } = await paidQuery;
   if (paidError) throw new Error('Could not load payment notification retries.');
+  const context: TonConfirmationContext = {
+    after: Math.min(Math.floor(Date.now() / 1000), ...(requests ?? []).map(request => Math.floor(new Date(request.created_at).getTime() / 1000) - 30)),
+    responses: new Map(),
+  };
   let checked = 0, confirmed = 0, notified = 0, failed = 0;
   for (const request of [...(requests ?? []), ...(paidRequests ?? [])]) {
     try {
       if (request.status === 'pending' && (request.kind === 'fee' || request.kind === 'horse')) {
-        const result = await verifyManualPayment(request.player_id, request.id);
+        const result = await verifyManualPayment(request.player_id, request.id, context);
         checked += 1;
         if (result.status === 'paid' || result.status === 'completed') confirmed += 1;
       }

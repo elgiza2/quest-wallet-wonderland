@@ -2,7 +2,7 @@ import { Address, beginCell } from '@ton/core';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { PAYMENT_ADDRESS } from './payments';
 import { SHOP_PRODUCTS, boxAttempts, type ProductId } from './shop';
-import { matchTonPayment } from './ton-payment';
+import { findConfirmedTonPayment } from './ton-confirmation.server';
 import { readPlayer } from './lumi-identity.server';
 function orderTransaction(order: {id:string;ton_nano:number}) {
   const comment = `utya-shop:${order.id}`;
@@ -28,16 +28,8 @@ export async function verifyOrder(playerId:number, orderId:string) {
   if(order.status==='paid') return { paid:true,reward:order.reward };
   if(order.status!=='pending') throw new Error('Purchase is not pending');
   const destination=Address.parse(PAYMENT_ADDRESS).toRawString();
-  let charge:string|null=null, before:string|null=null;
   const after=Math.floor(new Date(order.created_at).getTime()/1000)-30;
-  for(let page=0;page<20;page++) {
-    const response=await fetch(`https://tonapi.io/v2/accounts/${encodeURIComponent(destination)}/events?limit=100&start_date=${after}${before ? `&before_lt=${before}` : ''}`);
-    if(!response.ok) throw new Error(`TON confirmation unavailable (${response.status}). Your purchase remains pending.`);
-    const body=await response.json() as {events?:unknown[];next_from?:number};
-    charge=matchTonPayment(body,destination,order.ton_nano,`utya-shop:${order.id}`,after);
-    if(charge || !body.next_from || (body.events?.length ?? 0)<100) break;
-    before=String(body.next_from);
-  }
+  const charge=await findConfirmedTonPayment(destination,order.ton_nano,`utya-shop:${order.id}`,after);
   if(!charge) return {paid:false,reward:null};
   const {data:saved,error:saveError}=await supabaseAdmin.rpc('lumi_deliver_ton_shop',{p_order:order.id,p_player:playerId,p_nano:order.ton_nano,p_charge:charge});
   if(saveError || !saved) throw new Error('Could not confirm purchase. Try again; you will not be charged again.');
