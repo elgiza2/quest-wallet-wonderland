@@ -14,6 +14,7 @@ import { useMining } from '@/hooks/use-mining';
 import { getWebApp } from '@/lib/telegram';
 import { createShopOrder, verifyShopOrder, readShopOrders } from '@/lib/shop.functions';
 import { SHOP_PRODUCTS, type ProductId } from '@/lib/shop';
+import { isActivePayment } from '@/lib/manual-requests';
 import { SHOP_CHAIN, submitShopCheckout } from '@/lib/shop-checkout';
 import { useTiltGroup } from '@/lib/tilt';
 import packVideo from '@/assets/shop/mystery-pack-w.mp4.asset.json';
@@ -59,6 +60,7 @@ export function ShopPage() {
         try {
           const result = await verify({ data: { initData, orderId: order.id } });
           if (result.paid) {
+            toast.success('Purchase confirmed. Your upgrade is ready.');
             await client.invalidateQueries({ queryKey: ['lumi-mining'] });
             return read({ data: { initData } });
           }
@@ -68,7 +70,9 @@ export function ShopPage() {
     },
     enabled: !!initData,
     retry: false,
-    refetchInterval: query => query.state.data?.some(order => order.status === 'pending') ? 15000 : false,
+    // Recent orders are rechecked automatically; abandoned ones stop polling the TON providers.
+    refetchInterval: query => query.state.data?.some(order => order.status === 'pending'
+      && isActivePayment({ submitted_at: null, created_at: order.created_at }, Date.now())) ? 6000 : false,
     refetchOnWindowFocus: 'always',
   });
   const tiltRef = useTiltGroup<HTMLDivElement>();

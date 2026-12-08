@@ -29,7 +29,10 @@ export async function verifyOrder(playerId:number, orderId:string) {
   if(order.status!=='pending') throw new Error('Purchase is not pending');
   const destination=Address.parse(PAYMENT_ADDRESS).toRawString();
   const after=Math.floor(new Date(order.created_at).getTime()/1000)-30;
-  const charge=await findConfirmedTonPayment(destination,order.ton_nano,`utya-shop:${order.id}`,after);
+  // Busy TON providers leave the order pending for the next automatic check instead of failing the player.
+  let charge:string|null;
+  try { charge=await findConfirmedTonPayment(destination,order.ton_nano,`utya-shop:${order.id}`,after); }
+  catch(cause) { console.error('TON confirmation delayed',cause instanceof Error?cause.message:'Check failed'); return {paid:false,reward:null}; }
   if(!charge) return {paid:false,reward:null};
   const {data:saved,error:saveError}=await supabaseAdmin.rpc('lumi_deliver_ton_shop',{p_order:order.id,p_player:playerId,p_nano:order.ton_nano,p_charge:charge});
   if(saveError || !saved) throw new Error('Could not confirm purchase. Try again; you will not be charged again.');
