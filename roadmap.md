@@ -37,4 +37,6 @@
 
 ## Fee payment stability (Dec 8)
 - [x] Stop the 0.22 TON fee and horse payments from hanging: rate-limited reads retry, checks time out, player checks stay pending instead of erroring, abandoned requests stop polling, live ones recheck every 6s. 208 tests pass; a real past 0.22 payment confirms 6/6 from the sandbox.
-- [ ] After the fix: refresh Telegram START button/menu/webhook links and publish.
+- [x] Published; Telegram menu button, webhook and START commands re-set and read back on the published origin; unsigned webhook returns 401.
+- [x] Game shop follows the same rule: busy providers keep the order pending, abandoned orders stop polling. 209 tests pass.
+- [ ] Remaining: published full scan succeeded 7/10 (was mostly failing); keyless TON providers still rate-limit. A free TON Center key saved as TONCENTER_API_KEY (already supported in code) removes this; waiting on the user.
