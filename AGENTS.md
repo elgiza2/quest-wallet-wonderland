@@ -34,3 +34,4 @@ use the editor.
 - Retain signed Telegram Mini App authentication for player actions and server-verified roles for admin operations; never trust browser-supplied identities or balances.
 - Use the connected external Supabase project in this import; this project cannot enable Lovable Cloud while that connection exists.
 - Keep bot message and TON manifest origins aligned with the approved published site; switch live Telegram settings only after verifying that destination to avoid interrupting the bot.
+- Send Telegram menu settings as form data with a JSON-serialized menu_button, then read them back; nested JSON requests may report success without persisting the URL.
